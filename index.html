@@ -10,8 +10,8 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="З Новим роком! 🎄✨" />
   <meta property="og:description" content="Натисни на ялинкову кульку, щоб відкрити святкове привітання." />
-  <meta property="og:url" content="https://bodya1995sh-oss.github.io/newyear/" />
-  <meta property="og:image" content="https://bodya1995sh-oss.github.io/newyear/preview.jpg" />
+  <meta property="og:url" content="https://zon-star.github.io/NewYear/" />
+  <meta property="og:image" content="https://zon-star.github.io/NewYear/preview.jpg" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="З Новим роком! 🎄✨" />
   <meta name="twitter:description" content="Натисни на ялинкову кульку, щоб відкрити святкове привітання." />
-  <meta name="twitter:image" content="https://bodya1995sh-oss.github.io/newyear/preview.jpg" />
+  <meta name="twitter:image" content="https://zon-star.github.io/NewYear/preview.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Marck+Script&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
@@ -769,7 +769,7 @@
         const c0x = 0, c0y = ball.h * (BALL.cy - 0.5);
         const cx = ball.cx + c0x * ca - c0y * sa;
         const cy = ball.cy + c0x * sa + c0y * ca;
-        const rad = ball.w * BALL.r * 0.95;
+        const rad = ball.w * BALL.r * 0.92;
         const lines = [];
         const mainBranches = 8;
         for (let b = 0; b < mainBranches; b++) {
@@ -794,7 +794,7 @@
           }
           lines.push(pts);
         }
-        crackWeb = { cx, cy, rad, clipR: ball.w * BALL.r * 0.97, lines, progress: 0, alpha: 1 };
+        crackWeb = { cx, cy, rad, clipR: ball.w * BALL.r * 0.94, lines, progress: 0, alpha: 1 };
       }
 
       // Slice the REAL ornament image into jagged physical shards that peel off & fall in stages!
@@ -850,16 +850,24 @@
             pc.width = pw;
             pc.height = ph;
             const pctx = pc.getContext('2d');
+            const tracePoly = () => {
+              pctx.beginPath();
+              pts.forEach((pt, idx) => {
+                if (idx === 0) pctx.moveTo(pt.x - minX, pt.y - minY);
+                else pctx.lineTo(pt.x - minX, pt.y - minY);
+              });
+              pctx.closePath();
+            };
             pctx.save();
-            pctx.beginPath();
-            pts.forEach((pt, idx) => {
-              if (idx === 0) pctx.moveTo(pt.x - minX, pt.y - minY);
-              else pctx.lineTo(pt.x - minX, pt.y - minY);
-            });
-            pctx.closePath();
+            tracePoly();
             pctx.clip();
             pctx.drawImage(off, minX, minY, pw, ph, 0, 0, pw, ph);
-            // Glossy broken-glass white-silver fracture rim
+            // Glossy fracture rim: confined to the visible red glass (inside the dark outer fringe),
+            // so no white "spikes" ever poke out past the ball's contour
+            pctx.beginPath();
+            pctx.arc(cx - minX, cy - minY, maxR * 0.945, 0, Math.PI * 2);
+            pctx.clip();
+            tracePoly();
             pctx.strokeStyle = 'rgba(255, 245, 238, 0.88)';
             pctx.lineWidth = 1.6;
             pctx.stroke();
@@ -1364,12 +1372,16 @@
           el.style.transition = 'none';
           el.style.transform = `scale(${imgScale})`;
         });
+        const imgFit = Math.min(
+          ornamentSrcImg.offsetWidth / (ornamentSrcImg.naturalWidth || 188),
+          ornamentSrcImg.offsetHeight / (ornamentSrcImg.naturalHeight || 225)
+        );
         const rect = ornamentBtn.getBoundingClientRect();
         const ball = {
           cx: rect.left + rect.width / 2,
           cy: rect.top + rect.height / 2,
-          w: ornamentBtn.offsetWidth * imgScale,
-          h: ornamentBtn.offsetHeight * imgScale,
+          w: (ornamentSrcImg.naturalWidth || 188) * imgFit * imgScale,
+          h: (ornamentSrcImg.naturalHeight || 225) * imgFit * imgScale,
           ang
         };
         const bc = Math.cos(ang), bs = Math.sin(ang);
